@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0a0a;
+  --bg-2: #101010;
+  --panel: rgba(20, 20, 22, 0.55);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --panel-shadow: rgba(0, 0, 0, 0.6);
+
+  --text: #ffffff;
+  --text-secondary: #cfcfcf;
+  --text-muted: #8a8a8a;
+
+  --accent: #a855f7;
+  --accent-2: #4ade80;
+
+  --button-bg: rgba(255, 255, 255, 0.04);
+  --button-hover: rgba(255, 255, 255, 0.08);
+  --button-border: var(--accent);
+  --button-text: #ffffff;
+
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #facc15;
+
+  --glow: var(--accent);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --selection: var(--accent);
+  --focus: var(--accent);
+}
+
+:root[data-mode="light"] {
+  --bg: #f6f6f8;
+  --bg-2: #ececf1;
+  --panel: rgba(255, 255, 255, 0.7);
+  --panel-border: rgba(0, 0, 0, 0.06);
+  --panel-shadow: rgba(0, 0, 0, 0.12);
+
+  --text: #1c1c1e;
+  --text-secondary: #4a4a4e;
+  --text-muted: #8a8a8e;
+
+  --button-bg: rgba(0, 0, 0, 0.03);
+  --button-hover: rgba(0, 0, 0, 0.06);
+  --button-text: #1c1c1e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Courier New', monospace;
+  transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+::selection {
+  background: var(--selection);
+  color: white;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 8px;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  transition: outline-color 0.3s ease-in-out;
+}
+
+/* ---------- Panels ---------- */
+.glass-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 32px var(--panel-shadow);
+  transition: background 0.3s ease-in-out, border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 0.9rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 22px -4px var(--accent), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: transform 0.15s ease, box-shadow 0.3s ease-in-out, background 0.3s ease-in-out;
+  cursor: pointer;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
+  animation: shine 3.2s ease-in-out infinite;
+}
+@keyframes shine {
+  0% { left: -60%; }
+  40% { left: 130%; }
+  100% { left: 130%; }
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 34px -2px var(--accent), inset 0 1px 0 rgba(255,255,255,0.3); }
+.btn-primary:active { transform: translateY(0) scale(0.98); }
+
+.btn-secondary {
+  color: var(--accent);
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 0.85rem 1.3rem;
+  border-radius: 10px;
+  background: var(--button-bg);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 14px -6px var(--accent);
+  transition: all 0.25s ease-in-out;
+  cursor: pointer;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--button-hover);
+  box-shadow: 0 0 22px -2px var(--accent);
+  transform: translateY(-2px);
+}
+.btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+.btn-danger {
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 0.85rem 1.3rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1a0505, #3a0a0a);
+  border: 1px solid var(--danger);
+  box-shadow: 0 0 16px -4px var(--danger);
+  animation: dangerPulse 2.4s ease-in-out infinite;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.btn-danger:hover { transform: translateY(-2px); }
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 14px -4px var(--danger); }
+  50% { box-shadow: 0 0 26px 0px var(--danger); }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+.blink-cursor { animation: blink 1s step-start infinite; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-line { animation: fadeIn 0.3s ease; }
