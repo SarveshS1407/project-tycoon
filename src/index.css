@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap');
 
 :root {
   --bg: #0a0a0a;
@@ -45,6 +46,34 @@
   --button-text: #1c1c1e;
 }
 
+/* ---------- Accent themes ----------
+   Declarative, same mechanism as [data-mode] above. Setting the
+   data-theme attribute on <html> is what drives every accent-colored
+   border, glow, and gradient in the app — instantly, no JS style
+   mutation involved. */
+:root[data-theme="gold"] {
+  --accent: #daa520;
+  --accent-2: #f5deb3;
+}
+:root[data-theme="purple"] {
+  --accent: #a855f7;
+  --accent-2: #4ade80;
+}
+:root[data-theme="cyan"] {
+  --accent: #22d3ee;
+  --accent-2: #a3e635;
+}
+:root[data-theme="red"] {
+  --accent: #f87171;
+  --accent-2: #facc15;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -76,65 +105,270 @@ body {
   transition: outline-color 0.3s ease-in-out;
 }
 
-/* ---------- Panels ---------- */
+/* ==================================================================
+   PANEL SYSTEM (Phase 3)
+   Every glass-panel gets three things layered on top of the existing
+   glassmorphism: a slow independent float (offset per-panel via
+   --panel-delay so three panels don't bob in lockstep), a faint
+   always-on rotating gradient border (reuses the --angle property
+   already registered for the button ring, just slower and dimmer so
+   it reads as ambient rather than interactive), and a breathing
+   radial glow anchored behind the panel. All three are pure CSS and
+   accent-reactive — no JS, no per-frame cost beyond what the GPU
+   already handles for a CSS animation.
+   ================================================================== */
+@keyframes panelFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes ambientPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.55; }
+}
+
 .glass-panel {
+  position: relative;
+  isolation: isolate;
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 16px;
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 32px var(--panel-shadow);
   transition: background 0.3s ease-in-out, border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  animation: panelFloat 7s ease-in-out infinite;
+  animation-delay: var(--panel-delay, 0s);
 }
 
-/* ---------- Buttons ---------- */
-.btn-primary {
-  position: relative;
-  overflow: hidden;
-  color: white;
+/* faint rotating gradient border, always on (unlike the buttons, where
+   the ring only appears on hover) — this is what makes panels read as
+   "alive" even when nobody's touching anything */
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle), transparent 0%, var(--accent) 18%, transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.5;
+  animation: rotateRing 9s linear infinite;
+  animation-delay: var(--panel-delay, 0s);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* breathing ambient glow behind the panel; opacity carries the accent's
+   translucency instead of color-mix()/alpha channels, since a flat
+   opacity on the pseudo-element itself has broader support */
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  border-radius: 30%;
+  background: radial-gradient(closest-side, var(--accent), transparent 72%);
+  opacity: 0.12;
+  z-index: -1;
+  animation: ambientPulse 6s ease-in-out infinite;
+  animation-delay: var(--panel-delay, 0s);
+  pointer-events: none;
+}
+
+.panel-heading {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.eyebrow {
+  font-size: 0.62rem;
+  letter-spacing: 0.35em;
+  color: var(--text-muted);
+}
+
+/* ---------- Title wordmark ---------- */
+.title-wordmark {
+  font-family: 'Orbitron', 'Courier New', monospace;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Status bar ---------- */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid var(--panel-border);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent);
+  backdrop-filter: blur(6px);
+}
+
+.status-bar-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--panel-border);
+  display: inline-block;
+}
+
+.status-clock {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+}
+
+.profile-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
   font-weight: bold;
-  letter-spacing: 1px;
-  padding: 0.9rem 1.4rem;
-  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0a0a0a;
+}
+
+/* ==================================================================
+   BUTTON SYSTEM (Phase 2)
+   Shared anatomy: a flex .btn-content wrapper (icon / label / caption),
+   a shine sweep (::before), and a rotating conic-gradient ring (::after)
+   that only appears on hover/focus so the resting state stays calm.
+   ================================================================== */
+
+.btn-primary,
+.btn-secondary {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-height: 3.1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.3s ease-in-out,
+              background 0.3s ease-in-out;
+}
+
+.btn-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.9rem 1.5rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+
+.btn-icon {
+  font-size: 0.85em;
+  transition: transform 0.25s ease;
+}
+
+.btn-caption {
+  font-weight: normal;
+  font-size: 0.68rem;
+  opacity: 0.65;
+  letter-spacing: 0.04em;
+}
+
+/* rotating gradient ring, dormant until hover/focus */
+.btn-primary::after,
+.btn-secondary::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--angle), var(--accent), var(--accent-2), var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  animation: rotateRing 2.6s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes rotateRing {
+  to { --angle: 360deg; }
+}
+
+.btn-primary:hover:not(:disabled)::after,
+.btn-secondary:hover:not(:disabled)::after,
+.btn-primary:focus-visible::after,
+.btn-secondary:focus-visible::after {
+  opacity: 1;
+}
+
+/* --- Primary --- */
+.btn-primary {
+  color: white;
   border: 1px solid transparent;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 0 22px -4px var(--accent), inset 0 1px 0 rgba(255,255,255,0.25);
-  transition: transform 0.15s ease, box-shadow 0.3s ease-in-out, background 0.3s ease-in-out;
-  cursor: pointer;
+  box-shadow: 0 0 22px -4px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .btn-primary::before {
   content: '';
   position: absolute;
-  top: 0; left: -60%;
-  width: 40%; height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
-  transform: skewX(-20deg);
-  animation: shine 3.2s ease-in-out infinite;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 1;
+  background: linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%);
+  background-size: 250% 100%;
+  animation: shine 3.4s ease-in-out infinite;
 }
 @keyframes shine {
-  0% { left: -60%; }
-  40% { left: 130%; }
-  100% { left: 130%; }
+  0% { background-position: 140% 0; }
+  55% { background-position: -40% 0; }
+  100% { background-position: -40% 0; }
 }
-.btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 34px -2px var(--accent), inset 0 1px 0 rgba(255,255,255,0.3); }
-.btn-primary:active { transform: translateY(0) scale(0.98); }
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 0 34px -2px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn-primary:hover:not(:disabled) .btn-icon { transform: translateX(2px) scale(1.1); }
+.btn-primary:active:not(:disabled) { transform: translateY(-1px) scale(0.98); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
+/* --- Secondary --- */
 .btn-secondary {
   color: var(--accent);
-  font-weight: bold;
-  letter-spacing: 1px;
-  padding: 0.85rem 1.3rem;
-  border-radius: 10px;
   background: var(--button-bg);
   border: 2px solid var(--accent);
   box-shadow: 0 0 14px -6px var(--accent);
-  transition: all 0.25s ease-in-out;
-  cursor: pointer;
 }
 .btn-secondary:hover:not(:disabled) {
   background: var(--button-hover);
-  box-shadow: 0 0 22px -2px var(--accent);
-  transform: translateY(-2px);
+  box-shadow: 0 0 24px -2px var(--accent);
+  transform: translateY(-2px) scale(1.015);
 }
+.btn-secondary:hover:not(:disabled) .btn-icon { transform: scale(1.15); }
+.btn-secondary:active:not(:disabled) { transform: translateY(0) scale(0.98); }
 .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
 .btn-danger {
@@ -164,3 +398,204 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .fade-in-line { animation: fadeIn 0.3s ease; }
+
+/* ---------- Command dock (Phase 2 polish) ---------- */
+.dock-wrap {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.command-dock {
+  pointer-events: auto;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 30px var(--panel-shadow);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.dock-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  min-width: 88px;
+  min-height: 60px;
+  padding: 0.65rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.4;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dock-item::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--angle), var(--accent), var(--accent-2), var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+  animation: rotateRing 2.6s linear infinite;
+  pointer-events: none;
+}
+
+.dock-item:not(:disabled) {
+  cursor: pointer;
+  opacity: 1;
+}
+
+.dock-item:not(:disabled):hover,
+.dock-item:not(:disabled):focus-visible {
+  color: var(--text);
+  background: var(--button-hover);
+  transform: translateY(-3px) scale(1.04);
+}
+.dock-item:not(:disabled):hover::after,
+.dock-item:not(:disabled):focus-visible::after {
+  opacity: 1;
+}
+.dock-item:not(:disabled):active {
+  transform: translateY(-1px) scale(0.97);
+}
+
+.dock-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.dock-item:not(:disabled):hover .dock-icon {
+  transform: scale(1.15);
+}
+
+.dock-label {
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ---------- Diagnostics + simulation feed (Phase 3) ---------- */
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.feed-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+}
+
+.risk-track-wrap {
+  position: relative;
+  padding: 0.6rem 0;
+}
+.risk-track-wrap input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--risk-fill, 40%), var(--panel-border) var(--risk-fill, 40%));
+  outline: none;
+  transition: background 0.15s ease-in-out;
+}
+.risk-track-wrap input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  cursor: pointer;
+  margin-top: -5px;
+}
+.risk-track-wrap input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  cursor: pointer;
+}
+.risk-track-wrap input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--panel-border);
+}
+
+/* ---------- Modals ---------- */
+.game-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1.5rem;
+  animation: fadeIn 0.2s ease;
+}
+.game-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-width: 1px;
+  padding: 1.5rem;
+}
+.game-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+.game-modal-title { margin: 0; font-size: 1rem; letter-spacing: 1px; }
+.game-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.game-modal-close:hover { color: var(--accent); transform: rotate(90deg); }
+.game-modal-body { font-size: 0.8rem; line-height: 1.6; color: var(--text-secondary); }
+.modal-hint {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+}

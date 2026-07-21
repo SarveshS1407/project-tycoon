@@ -3,7 +3,6 @@ import { createTeamMember, createMilestone, runSimulation } from './engine/simul
 import ResourceMeters from './components/ResourceMeters';
 import TitleScreen from './components/TitleScreen';
 import HowToPlay from './components/HowToPlay';
-import { THEMES } from './components/ThemeCustomizer';
 
 function App() {
   const [screen, setScreen] = useState('title');
@@ -11,13 +10,15 @@ function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('project-tycoon-theme') || 'purple');
   const [mode, setMode] = useState(() => localStorage.getItem('project-tycoon-mode') || 'dark');
 
+  // Accent colors live in CSS now (see [data-theme] blocks in index.css),
+  // the same way dark/light already works via [data-mode]. Flipping an
+  // attribute is a single synchronous DOM write the browser repaints
+  // immediately — there's no JS-timing window where a stale value can
+  // hang around until the next reload re-reads localStorage on mount.
   useEffect(() => {
-  const t = THEMES[theme];
-  const root = document.documentElement.style;
-  root.setProperty('--accent', t.accent);
-  root.setProperty('--accent-2', t.accent2);
-  localStorage.setItem('project-tycoon-theme', theme);
-}, [theme]);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('project-tycoon-theme', theme);
+  }, [theme]);
 
 useEffect(() => {
   document.documentElement.setAttribute('data-mode', mode);
