@@ -1,27 +1,27 @@
-// Shared button used across the title screen (New Game / Continue / How To
-// Play). Pulled out of TitleScreen.jsx so the primary/secondary visual
-// system lives in one place instead of being duplicated per-button.
 export default function GameButton({
   variant = 'primary',
   icon,
   label,
+  children,
   caption,
   onClick,
   disabled = false,
   className = '',
 }) {
   const base = variant === 'primary' ? 'btn-primary' : 'btn-secondary';
+  const buttonText = label || children;
 
   return (
     <button
       onClick={onClick}
       disabled={disabled}
+      type="button"
       className={`${base} ${className}`}
     >
-      <span className="btn-content">
+      <span className="btn-content flex items-center justify-center gap-2">
         {icon && <span className="btn-icon" aria-hidden="true">{icon}</span>}
-        <span className="btn-label">{label}</span>
-        {caption && <span className="btn-caption">{caption}</span>}
+        {buttonText && <span className="btn-label uppercase font-mono tracking-wider text-xs md:text-sm font-bold">{buttonText}</span>}
+        {caption && <span className="btn-caption text-xs font-normal opacity-70">{caption}</span>}
       </span>
     </button>
   );
