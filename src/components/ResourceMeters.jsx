@@ -1,28 +1,55 @@
-function Meter({ label, value, color }) {
-  return (
-    <div style={{ marginBottom: '0.6rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
-        <span>{label}</span>
-        <span>{Math.round(value)}%</span>
-      </div>
-      <div style={{ background: '#0d0d1a', borderRadius: 4, height: 14, overflow: 'hidden', border: '1px solid #6d28d9' }}>
-        <div style={{
-          width: `${value}%`,
-          height: '100%',
-          background: color,
-          transition: 'width 0.4s ease',
-        }} />
-      </div>
-    </div>
-  );
-}
+import React from 'react';
 
-export default function ResourceMeters({ morale, budget, techDebt }) {
+export default function ResourceMeters({ morale = 100, budget = 100, techDebt = 0 }) {
+  const clamp = (val) => Math.max(0, Math.min(100, val));
+
+  const clampedMorale = clamp(morale);
+  const clampedBudget = clamp(budget);
+  const clampedTechDebt = clamp(techDebt);
+
   return (
-    <div>
-      <Meter label="Morale" value={morale} color="#4ade80" />
-      <Meter label="Budget" value={budget} color="#facc15" />
-      <Meter label="Tech Debt" value={techDebt} color="#f87171" />
+    <div className="flex flex-col gap-5 w-full">
+      {/* Team Morale */}
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between items-center text-sm font-semibold">
+          <span className="text-emerald-400">Team Morale</span>
+          <span>{clampedMorale.toFixed(0)}%</span>
+        </div>
+        <div className="w-full h-3 bg-default-100 rounded-full overflow-hidden shadow-inner">
+          <div 
+            className="h-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)] rounded-full transition-all duration-1000 ease-out"
+            style={{ width: `${clampedMorale}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Remaining Budget */}
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between items-center text-sm font-semibold">
+          <span className="text-amber-400">Remaining Budget</span>
+          <span>{clampedBudget.toFixed(0)}%</span>
+        </div>
+        <div className="w-full h-3 bg-default-100 rounded-full overflow-hidden shadow-inner">
+          <div 
+            className="h-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)] rounded-full transition-all duration-1000 ease-out"
+            style={{ width: `${clampedBudget}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Tech Debt */}
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between items-center text-sm font-semibold">
+          <span className="text-rose-500">Tech Debt</span>
+          <span>{clampedTechDebt.toFixed(0)}%</span>
+        </div>
+        <div className="w-full h-3 bg-default-100 rounded-full overflow-hidden shadow-inner">
+          <div 
+            className="h-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.7)] rounded-full transition-all duration-1000 ease-out"
+            style={{ width: `${clampedTechDebt}%` }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
