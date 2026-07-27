@@ -1,0 +1,66 @@
+{
+  "users": [
+    {
+      "id": "usr_guest",
+      "name": "Guest Operator",
+      "provider": "Guest",
+      "avatar": "G",
+      "createdAt": "2026-07-27T06:39:41.477Z"
+    },
+    {
+      "id": "usr_google_1",
+      "name": "Alex Rivera (Google)",
+      "provider": "Google",
+      "avatar": "https://lh3.googleusercontent.com/a/default-user",
+      "createdAt": "2026-07-27T06:39:41.478Z"
+    },
+    {
+      "id": "usr_github_1",
+      "name": "@dev_lead (GitHub)",
+      "provider": "GitHub",
+      "avatar": "https://github.com/identicons/dev.png",
+      "createdAt": "2026-07-27T06:39:41.478Z"
+    }
+  ],
+  "saves": {},
+  "leaderboard": [
+    {
+      "id": "lb_1",
+      "username": "@dev_god",
+      "score": 98400,
+      "projectDays": 14,
+      "successRate": 98.5,
+      "createdAt": "2026-07-26T10:00:00Z"
+    },
+    {
+      "id": "lb_2",
+      "username": "@tech_lead_99",
+      "score": 84100,
+      "projectDays": 18,
+      "successRate": 92.1,
+      "createdAt": "2026-07-26T12:30:00Z"
+    },
+    {
+      "id": "lb_3",
+      "username": "@cyber_tycoon",
+      "score": 79250,
+      "projectDays": 20,
+      "successRate": 89.4,
+      "createdAt": "2026-07-26T15:45:00Z"
+    },
+    {
+      "id": "lb_4",
+      "username": "@fullstack_ninja",
+      "score": 71800,
+      "projectDays": 22,
+      "successRate": 85,
+      "createdAt": "2026-07-27T08:15:00Z"
+    }
+  ],
+  "stats": {
+    "totalProjectsShipped": 1420,
+    "totalSimulationsRun": 4890,
+    "globalSuccessRate": 89.4,
+    "averageDaysToShip": 19.2
+  }
+}
